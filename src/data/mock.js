@@ -4,7 +4,7 @@
 export const PASS_LINE = 70; // ต่ำกว่านี้ = ควรฝึก/สอนเพิ่ม
 
 // ลิงก์เข้าเกม WebXR: /play/?name=เจน07&menu=krapow&mode=Challenge&limit=15 (ดู LaunchParams.cs ในเกม)
-export const GAME_URL = import.meta.env.VITE_GAME_URL || `${import.meta.env.BASE_URL}play/`;
+export const GAME_URL = import.meta.env.VITE_GAME_URL || `${import.meta.env.BASE_URL}play/index.html`;
 
 // เมนู: code = รหัสที่ส่งให้เกม · live = เล่นได้ในเกมแล้ว · building = กำลังทำในเกม
 export const menus = [

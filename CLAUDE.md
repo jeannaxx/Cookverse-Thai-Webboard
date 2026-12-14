@@ -61,3 +61,9 @@ dev-aom ───┘
 - UI เป็นภาษาไทย
 - เมนูที่เปิดใช้ในเกมตอนนี้มีแค่ ผัดกะเพราไก่ (`mission_krapow_chicken_01`) เมนูอื่นเป็น "ฉบับร่าง" รอยืนยันสูตรกับอาจารย์
 - เส้นผ่านคะแนนคือ `PASS_LINE = 70` ใน `mock.js`
+
+## ตัวเกม WebXR ในเว็บ
+
+- เกมที่ build จาก Unity อยู่ที่ `public/play/` (ปุ่ม "เข้าเกม" เปิด `play/index.html?name=&menu=&mode=`)
+- build เกมใหม่แล้วรัน `sh scripts/sync-game.sh` (เอา `Builds/WedXr/WedXr*` ล่าสุด) หรือ `sh scripts/sync-game.sh <โฟลเดอร์>` แล้ว commit
+- ไฟล์ `.data.unityweb` ต้องเล็กกว่า 100 MB (ลิมิต GitHub) · GitHub Pages ไม่ส่ง header บีบอัด เกมจึงต้อง build แบบ Decompression Fallback (เมนู M1 › Build Web + Zip ตั้งให้แล้ว)
