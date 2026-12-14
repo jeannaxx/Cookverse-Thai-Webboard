@@ -3,13 +3,12 @@ import { Link } from 'react-router-dom';
 import { IconCheck } from './Icons.jsx';
 
 // ป๊อปอัปเชิญผู้ใช้ — เมื่อต่อ Supabase ให้เรียก Edge Function ฝั่งหลังบ้านที่ใช้
-// supabase.auth.admin.inviteUserByEmail(email, { data: { name, role }, redirectTo: `${origin}/set-password?type=invite` })
+// supabase.auth.admin.inviteUserByEmail(email, { data: { name, role: 'staff' }, redirectTo: `${origin}/set-password?type=invite` })
 // (ห้ามเรียก admin API จากหน้าเว็บโดยตรง เพราะต้องใช้ service role key)
 export default function InviteDialog({ open, onClose, onInvite, existingEmails }) {
   const ref = useRef(null);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [role, setRole] = useState('ผู้สอน');
   const [error, setError] = useState('');
   const [sent, setSent] = useState(null);
 
@@ -23,7 +22,6 @@ export default function InviteDialog({ open, onClose, onInvite, existingEmails }
   const reset = () => {
     setName('');
     setEmail('');
-    setRole('ผู้สอน');
     setError('');
     setSent(null);
   };
@@ -39,7 +37,7 @@ export default function InviteDialog({ open, onClose, onInvite, existingEmails }
     if (!name.trim()) return setError('กรอกชื่อผู้ใช้');
     if (!/^\S+@\S+\.\S+$/.test(em)) return setError('กรอกอีเมลให้ถูกต้อง');
     if (existingEmails.includes(em)) return setError('อีเมลนี้มีในระบบแล้ว');
-    const invite = { name: name.trim(), email: em, role };
+    const invite = { name: name.trim(), email: em };
     onInvite(invite);
     setSent(invite);
   };
@@ -57,7 +55,7 @@ export default function InviteDialog({ open, onClose, onInvite, existingEmails }
             <h2 id="invite-title">ส่งคำเชิญแล้ว</h2>
             <p className="muted">
               <strong className="ink">{sent.name}</strong> ({sent.email}) จะได้รับอีเมลพร้อมลิงก์ตั้งรหัสผ่าน
-              สิทธิ์: {sent.role} · ลิงก์ใช้ได้ 7 วัน
+              สิทธิ์ผู้ดูแล · ลิงก์ใช้ได้ 7 วัน
             </p>
           </div>
           <div className="notice">
@@ -71,32 +69,17 @@ export default function InviteDialog({ open, onClose, onInvite, existingEmails }
       ) : (
         <form className="dialog-body" onSubmit={submit} noValidate>
           <div className="title-block">
-            <h2 id="invite-title">เชิญผู้ใช้</h2>
-            <p className="muted">ระบบจะส่งอีเมลเชิญ ผู้ใช้กดลิงก์แล้วตั้งรหัสผ่านเอง</p>
+            <h2 id="invite-title">เชิญผู้ดูแล</h2>
+            <p className="muted">ระบบส่งอีเมลเชิญ ผู้ได้รับเชิญกดลิงก์แล้วตั้งรหัสผ่านเอง ได้สิทธิ์ผู้ดูแลเท่ากับทุกคน</p>
           </div>
           <label className="field">
             ชื่อ
-            <input value={name} onChange={(e) => setName(e.target.value)} placeholder="ชื่อที่แสดงในระบบ" autoFocus />
+            <input value={name} onChange={(e) => setName(e.target.value)} placeholder="เช่น อ.มาลัย ศรีสุข" autoFocus />
           </label>
           <label className="field">
             อีเมล
             <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@gmail.com" />
           </label>
-          <fieldset className="field role-pick">
-            <legend>สิทธิ์</legend>
-            {[
-              ['ผู้สอน', 'ดูผลการเล่น เขียนบันทึกถึงผู้เล่น'],
-              ['แอดมิน', 'ทำได้ทุกอย่าง รวมถึงแก้น้ำหนัก Rubric และเชิญผู้ใช้'],
-            ].map(([r, desc]) => (
-              <label key={r} className={'role-option' + (role === r ? ' selected' : '')}>
-                <input type="radio" name="role" value={r} checked={role === r} onChange={() => setRole(r)} />
-                <span>
-                  <span className="role-name">{r}</span>
-                  <span className="small muted">{desc}</span>
-                </span>
-              </label>
-            ))}
-          </fieldset>
           {error && <div className="error" role="alert">{error}</div>}
           <div className="dialog-actions">
             <button type="button" className="btn secondary" onClick={close}>ยกเลิก</button>
