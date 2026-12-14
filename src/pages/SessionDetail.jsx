@@ -1,21 +1,29 @@
 import { useState } from 'react';
-import { useAuth } from '../auth.jsx';
-import { Link, Navigate, useParams } from 'react-router-dom';
-import { sessionDetail as d, sessions } from '../data/mock.js';
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
+import { sessionDetail as d } from '../data/mock.js';
+import { deleteSessions, fmtDate, fmtDuration, useStore } from '../data/store.js';
 import RubricBars, { ResultChip } from '../components/RubricBars.jsx';
 import ScoreRing from '../components/ScoreRing.jsx';
-import { IconBack, IconCheck, IconDownload } from '../components/Icons.jsx';
+import { IconBack, IconCheck, IconDownload, IconTrash } from '../components/Icons.jsx';
 
-const okMark = { yes: ['✓', 'ok', 'ถูกต้อง'], no: ['✗', 'no', 'ผิด'], neutral: ['−', 'neutral', 'ไม่นับ'] };
+const okMark = { yes: ['✓', 'ok', 'ถูกต้อง'], no: ['✕', 'no', 'ผิด'], neutral: ['−', 'neutral', 'ไม่นับ'] };
 
 export default function SessionDetail() {
   const { id } = useParams();
+  const { sessions } = useStore();
+  const navigate = useNavigate();
   const s = sessions.find((x) => x.id === id);
-  const isGuest = useAuth().user.role === 'guest';
   const [note, setNote] = useState('');
   const [saved, setSaved] = useState(false);
 
-  if (!s) return <Navigate to="/sessions" replace />;
+  if (!s) return <Navigate to="/admin/sessions" replace />;
+
+  const remove = () => {
+    if (window.confirm(`ลบรอบ ${s.id} ของ “${s.player}”? ลบแล้วกู้คืนไม่ได้`)) {
+      deleteSessions([s.id]);
+      navigate('/admin/sessions');
+    }
+  };
 
   const downloadJson = () => {
     const blob = new Blob([JSON.stringify({ session: s, log: d.log }, null, 2)], { type: 'application/json' });
@@ -29,7 +37,10 @@ export default function SessionDetail() {
 
   return (
     <>
-      <Link to="/" className="back"><IconBack size={16} />กลับไปภาพรวม</Link>
+      <div className="detail-top">
+        <Link to="/admin/sessions" className="back"><IconBack size={16} />รอบการเล่นทั้งหมด</Link>
+        <button type="button" className="btn ghost danger-text small-btn" onClick={remove}><IconTrash size={16} />ลบรอบนี้</button>
+      </div>
 
       <header className="card session-head">
         <div className="session-title">
@@ -40,12 +51,14 @@ export default function SessionDetail() {
           <div className="meta">
             <span>โหมด {s.mode}</span>
             <span>รหัสรอบ <span className="mono">{s.id}</span></span>
-            {d.meta.slice(1).map((m) => <span key={m}>{m}</span>)}
-            <span>ใช้เวลา {s.time}</span>
+            <span>{d.device}</span>
+            <span>ขอคำใบ้ {s.hints} ครั้ง</span>
+            <span>ใช้เวลา <span className="mono">{fmtDuration(s.sec)}</span> นาที</span>
+            <span>ส่งผล <span className="mono">{fmtDate(s.at)}</span></span>
           </div>
         </div>
         <div className="score">
-          <ScoreRing score={s.score} />
+          <ScoreRing score={s.score} size={112} stroke={8} />
           <div className="score-text">
             <ResultChip result={s.result} />
             <span className="small muted">{d.verdict}</span>
@@ -90,12 +103,10 @@ export default function SessionDetail() {
               </div>
             </div>
             <p className="aunt-quote">{d.aunt.message}</p>
-            <div className="aunt-tips">
-              <div className="label">สิ่งที่ควรฝึกต่อ</div>
-              <ul>
-                {d.aunt.tips.map((t) => <li key={t}>{t}</li>)}
-              </ul>
-            </div>
+            <div className="aunt-label">สิ่งที่ควรฝึกต่อ</div>
+            <ul className="aunt-tips">
+              {d.aunt.tips.map((t) => <li key={t}>{t}</li>)}
+            </ul>
             <div className="sub aunt-foot">สร้างโดย Gemini · ถ้า AI ไม่ตอบ ระบบจะแสดงข้อความสำรองจากกฎแทน</div>
           </div>
 
@@ -105,7 +116,7 @@ export default function SessionDetail() {
               {d.errors.map((e) => (
                 <li key={e.text} className="plain-item">
                   <span>{e.text}</span>
-                  <span className="num minus nowrap">{e.minus}</span>
+                  <span className="mono minus nowrap">{e.minus}</span>
                 </li>
               ))}
             </ul>
@@ -119,14 +130,13 @@ export default function SessionDetail() {
             }}
           >
             <div className="title-block">
-              <h2>บันทึกของผู้สอน</h2>
+              <h2>บันทึกของผู้ดูแล</h2>
               <label htmlFor="note" className="small muted">ความเห็นถึงผู้เล่น</label>
             </div>
             <textarea
               id="note"
               rows={4}
-              placeholder={isGuest ? 'ผู้เยี่ยมชมพิมพ์ความเห็นไม่ได้' : 'พิมพ์ความเห็นของผู้สอน'}
-              disabled={isGuest}
+              placeholder="พิมพ์ความเห็นถึงผู้เล่น"
               value={note}
               onChange={(e) => {
                 setNote(e.target.value);

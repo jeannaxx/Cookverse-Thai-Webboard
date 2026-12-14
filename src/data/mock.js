@@ -1,24 +1,54 @@
-// ข้อมูลตัวอย่าง — ใช้จนกว่าจะต่อ Supabase (players · sessions · action_logs · results · menus · users)
-// เมื่อต่อจริง ให้แทนที่ฟังก์ชันใน src/data/api.js โดยไม่ต้องแก้หน้าเว็บ
+// ข้อมูลตัวอย่าง — ใช้จนกว่าจะต่อ Supabase (players · sessions · action_logs · results · menus · staff)
+// ชื่อผู้เล่นเป็นชื่อสมมติทั้งหมด (repo เป็น public ห้ามใส่ข้อมูลนักเรียนจริง)
 
 export const PASS_LINE = 70; // ต่ำกว่านี้ = ควรฝึก/สอนเพิ่ม
 
-export const sessions = [
-  { id: 'session-001', player: 'ผู้เล่น A', menu: 'ผัดกะเพราไก่', mode: 'Challenge', score: 76, result: 'ผ่าน', time: '12:40 นาที' },
-  { id: 'session-002', player: 'ผู้เล่น B', menu: 'ผัดกะเพราไก่', mode: 'Training', score: 92, result: 'ผ่านดีมาก', time: '9:15 นาที' },
-  { id: 'session-003', player: 'ผู้เล่น C', menu: 'ผัดกะเพราไก่', mode: 'Challenge', score: 41, result: 'ไม่ผ่าน', time: '15:02 นาที' },
-  { id: 'session-004', player: 'ผู้เล่น D', menu: 'ผัดกะเพราไก่', mode: 'Training', score: 64, result: 'ต้องฝึกเพิ่ม', time: '11:28 นาที' },
-  { id: 'session-005', player: 'ผู้เล่น A', menu: 'ผัดกะเพราไก่', mode: 'Training', score: 85, result: 'ผ่านดีมาก', time: '10:03 นาที' },
-  { id: 'session-006', player: 'ผู้เล่น E', menu: 'ผัดกะเพราไก่', mode: 'Challenge', score: 71, result: 'ผ่าน', time: '13:51 นาที' },
+// ลิงก์เข้าเกม WebXR: /play/?name=เจน07&menu=krapow&mode=Challenge&limit=15 (ดู LaunchParams.cs ในเกม)
+export const GAME_URL = import.meta.env.VITE_GAME_URL || `${import.meta.env.BASE_URL}play/`;
+
+// เมนู: code = รหัสที่ส่งให้เกม · live = เล่นได้ในเกมแล้ว · building = กำลังทำในเกม
+export const menus = [
+  { id: 'krapow', code: 'krapow', name: 'ผัดกะเพราไก่', meta: 'วัตถุดิบ 8 ชนิด · 8 ขั้น', status: 'เปิดใช้ในเกม', live: true, missionId: 'mission_krapow_chicken_01' },
+  { id: 'tomyum', code: 'tomyum', name: 'ต้มยำกุ้งน้ำข้น', meta: 'กำลังทำในเกม', status: 'กำลังทำ', building: true, missionId: 'tom_yum_kung' },
+  { id: 'tomkha', code: 'tomkha', name: 'ต้มข่าไก่', meta: 'กำลังทำในเกม', status: 'กำลังทำ', building: true, missionId: 'tom_kha_gai' },
+  { id: 'pad_thai', name: 'ผัดไทยกุ้งสด', meta: 'รอยืนยันสูตรกับอาจารย์', status: 'ฉบับร่าง', missionId: '—' },
+  { id: 'som_tam_thai', name: 'ส้มตำไทย', meta: 'รอยืนยันสูตรกับอาจารย์', status: 'ฉบับร่าง', missionId: '—' },
+  { id: 'kai_jeow', name: 'ข้าวไข่เจียว', meta: 'รอยืนยันสูตรกับอาจารย์', status: 'ฉบับร่าง', missionId: '—' },
+  { id: 'massaman_chicken', name: 'แกงมัสมั่นไก่', meta: 'รอยืนยันสูตรกับอาจารย์', status: 'ฉบับร่าง', missionId: '—' },
+  { id: 'mango_sticky_rice', name: 'ข้าวเหนียวมะม่วง', meta: 'รอยืนยันสูตรกับอาจารย์', status: 'ฉบับร่าง', missionId: '—' },
 ];
 
+export const resultOf = (score) =>
+  score >= 85 ? 'ผ่านดีมาก' : score >= PASS_LINE ? 'ผ่าน' : score >= 50 ? 'ต้องฝึกเพิ่ม' : 'ไม่ผ่าน';
+
+// รอบการเล่น เรียงจากล่าสุด · sec = เวลาที่ใช้ (วินาที) · at = เวลาที่ส่งผล
+const raw = [
+  ['s-0118', 'เจน07', 'Challenge', 76, 760, '2026-12-13T19:42', 2],
+  ['s-0117', 'ต้นข้าว', 'Training', 92, 555, '2026-12-13T19:10', 0],
+  ['s-0116', 'มะปราง', 'Challenge', 41, 902, '2026-12-13T16:25', 3],
+  ['s-0115', 'ฟ้าใส22', 'Training', 64, 688, '2026-12-13T15:58', 1],
+  ['s-0114', 'เจน07', 'Training', 85, 603, '2026-12-12T20:31', 1],
+  ['s-0113', 'พีท_k', 'Challenge', 71, 831, '2026-12-12T18:04', 1],
+  ['s-0112', 'ต้นข้าว', 'Challenge', 92, 555, '2026-12-12T17:47', 0],
+  ['s-0111', 'ใบเตย', 'Challenge', 85, 642, '2026-12-12T13:15', 0],
+  ['s-0110', 'กอล์ฟ12', 'Challenge', 81, 700, '2026-12-11T19:52', 1],
+  ['s-0109', 'มิ้นท์', 'Challenge', 78, 688, '2026-12-11T19:20', 1],
+  ['s-0108', 'เจน07', 'Challenge', 85, 603, '2026-12-11T14:02', 0],
+  ['s-0107', 'น้องเมฆ', 'Challenge', 69, 745, '2026-12-10T20:11', 2],
+  ['s-0106', 'ฟ้าใส22', 'Challenge', 64, 688, '2026-12-10T16:40', 2],
+  ['s-0105', 'บอส99', 'Challenge', 58, 902, '2026-12-09T19:05', 3],
+  ['s-0104', 'มะปราง', 'Training', 55, 840, '2026-12-09T15:30', 2],
+  ['s-0103', 'ใบเตย', 'Training', 74, 712, '2026-12-08T19:44', 1],
+];
+
+export const sessions = raw.map(([id, player, mode, score, sec, at, hints]) => ({
+  id, player, mode, score, sec, at, hints,
+  menuId: 'krapow',
+  menu: 'ผัดกะเพราไก่',
+  result: resultOf(score),
+}));
+
 export const overview = {
-  kpis: [
-    { label: 'รอบการเล่นทั้งหมด', value: '24', sub: 'ผู้เล่น 9 คน' },
-    { label: 'คะแนนเฉลี่ย', value: '72', sub: 'จาก 100 คะแนน' },
-    { label: 'อัตราผ่าน', value: '67%', sub: 'คะแนน 70 ขึ้นไป' },
-    { label: 'ใช้คำใบ้เฉลี่ย', value: '1.8', sub: 'ครั้งต่อรอบ (Challenge)' },
-  ],
   rubric: [
     { label: 'วัตถุดิบถูกชนิดและครบ', text: '18.6 / 20', pct: 93 },
     { label: 'การล้างและเตรียม', text: '12.1 / 15', pct: 81 },
@@ -28,17 +58,17 @@ export const overview = {
     { label: 'เวลาและการทำซ้ำ', text: '5.2 / 10', pct: 52 },
   ],
   mistakes: [
-    { text: 'ใส่ใบกะเพราก่อนไก่สุก', count: '11 ครั้ง' },
-    { text: 'ไม่ปิดไฟก่อนเสิร์ฟ', count: '7 ครั้ง' },
-    { text: 'ไม่ล้างผักจากสวน', count: '5 ครั้ง' },
-    { text: 'ใส่ไก่ก่อนน้ำมัน', count: '3 ครั้ง' },
+    { text: 'ใส่ใบกะเพราก่อนไก่สุก', count: 11 },
+    { text: 'ไม่ปิดไฟก่อนเสิร์ฟ', count: 7 },
+    { text: 'ไม่ล้างผักจากสวน', count: 5 },
+    { text: 'ใส่ไก่ก่อนน้ำมัน', count: 3 },
   ],
 };
 
 // รายละเอียดตัวอย่าง (ทุกรอบใช้ชุดเดียวกันจนกว่าจะมีข้อมูลจริง)
 export const sessionDetail = {
-  meta: ['รหัสรอบ session-001', 'Quest 3 · WebXR', 'ขอคำใบ้ 2 ครั้ง'],
-  verdict: 'ไก่สุก ไม่ไหม้ — ผ่านเงื่อนไขบังคับ',
+  device: 'Quest 3 · WebXR',
+  verdict: 'ไก่สุก ไม่ไหม้ ผ่านเงื่อนไขบังคับ',
   rubric: [
     { label: 'วัตถุดิบถูกชนิดและครบจำนวน', text: '20 / 20', pct: 100, note: 'ครบทุกชนิด ไม่วางของซ้ำ' },
     { label: 'การล้างและเตรียม', text: '15 / 15', pct: 100, note: 'ล้างผัก ไม่ล้างไก่ หั่นครบ' },
@@ -79,33 +109,35 @@ export const sessionDetail = {
   ],
 };
 
-export const menus = [
-  { id: 'krapow', name: 'ผัดกะเพราไก่', meta: 'วัตถุดิบ 8 ชนิด · 8 ขั้น', status: 'เปิดใช้ในเกม', live: true, missionId: 'mission_krapow_chicken_01' },
-  { id: 'mango_sticky_rice', name: 'ข้าวเหนียวมะม่วง', meta: 'รอยืนยันสูตรกับอาจารย์', status: 'ฉบับร่าง', live: false, missionId: '—' },
-  { id: 'tom_yum_goong', name: 'ต้มยำกุ้ง', meta: 'รอยืนยันสูตรกับอาจารย์', status: 'ฉบับร่าง', live: false, missionId: '—' },
-  { id: 'pad_thai', name: 'ผัดไทย', meta: 'รอยืนยันสูตรกับอาจารย์', status: 'ฉบับร่าง', live: false, missionId: '—' },
-  { id: 'som_tam_thai', name: 'ส้มตำไทย', meta: 'รอยืนยันสูตรกับอาจารย์', status: 'ฉบับร่าง', live: false, missionId: '—' },
-  { id: 'kai_jeow', name: 'ข้าวไข่เจียว', meta: 'รอยืนยันสูตรกับอาจารย์', status: 'ฉบับร่าง', live: false, missionId: '—' },
-  { id: 'massaman_chicken', name: 'แกงมัสมั่นไก่', meta: 'รอยืนยันสูตรกับอาจารย์', status: 'ฉบับร่าง', live: false, missionId: '—' },
-];
-
 export const ingredientsByMenu = {
   krapow: [
     { name: 'ใบกะเพรา', id: 'krapow_leaf', qty: '1 กำ', src: 'สวน' },
     { name: 'พริก', id: 'chili', qty: '3 เม็ด', src: 'สวน' },
     { name: 'กระเทียม', id: 'garlic', qty: '3 กลีบ', src: 'ตะกร้าในครัว' },
-    { name: 'เนื้อไก่', id: 'chicken', qty: '1 Portion', src: 'ตู้เย็น' },
-    { name: 'น้ำมัน', id: 'cooking_oil', qty: '1 Portion', src: 'ชั้นเครื่องปรุง' },
-    { name: 'ซอสหอยนางรม', id: 'oyster_sauce', qty: '1 Portion', src: 'ชั้นเครื่องปรุง' },
-    { name: 'น้ำปลา', id: 'fish_sauce', qty: '1 Portion', src: 'ชั้นเครื่องปรุง' },
-    { name: 'น้ำตาล', id: 'sugar', qty: '1 Portion', src: 'ชั้นเครื่องปรุง' },
+    { name: 'เนื้อไก่', id: 'chicken', qty: '1 ส่วน', src: 'ตู้เย็น' },
+    { name: 'น้ำมัน', id: 'cooking_oil', qty: '1 ส่วน', src: 'ชั้นเครื่องปรุง' },
+    { name: 'ซอสหอยนางรม', id: 'oyster_sauce', qty: '1 ส่วน', src: 'ชั้นเครื่องปรุง' },
+    { name: 'น้ำปลา', id: 'fish_sauce', qty: '1 ส่วน', src: 'ชั้นเครื่องปรุง' },
+    { name: 'น้ำตาล', id: 'sugar', qty: '1 ส่วน', src: 'ชั้นเครื่องปรุง' },
   ],
-  mango_sticky_rice: [],
-  tom_yum_goong: [],
-  pad_thai: [],
-  som_tam_thai: [],
-  kai_jeow: [],
-  massaman_chicken: [],
+  tomyum: [
+    { name: 'ตะไคร้', id: 'lemongrass', qty: '2 ต้น', src: 'สวน' },
+    { name: 'ข่า', id: 'galangal', qty: '5 แว่น', src: 'สวน' },
+    { name: 'ใบมะกรูด', id: 'kaffir_lime_leaf', qty: '4 ใบ', src: 'สวน' },
+    { name: 'กุ้ง', id: 'shrimp', qty: '6 ตัว', src: 'ตู้เย็น' },
+    { name: 'เห็ดฟาง', id: 'straw_mushroom', qty: '1 กำ', src: 'ตะกร้าในครัว' },
+    { name: 'น้ำพริกเผา', id: 'nam_prik_pao', qty: '1 ช้อน', src: 'ชั้นเครื่องปรุง' },
+    { name: 'นมข้นจืด', id: 'evaporated_milk', qty: '1 ส่วน', src: 'ชั้นเครื่องปรุง' },
+    { name: 'มะนาว', id: 'lime', qty: '1 ลูก', src: 'สวน' },
+  ],
+  tomkha: [
+    { name: 'ข่า', id: 'galangal', qty: '8 แว่น', src: 'สวน' },
+    { name: 'ตะไคร้', id: 'lemongrass', qty: '2 ต้น', src: 'สวน' },
+    { name: 'เนื้อไก่', id: 'chicken', qty: '1 ส่วน', src: 'ตู้เย็น' },
+    { name: 'กะทิ', id: 'coconut_milk', qty: '1 ส่วน', src: 'ชั้นเครื่องปรุง' },
+    { name: 'เห็ดฟาง', id: 'straw_mushroom', qty: '1 กำ', src: 'ตะกร้าในครัว' },
+    { name: 'มะนาว', id: 'lime', qty: '1 ลูก', src: 'สวน' },
+  ],
 };
 
 export const rubricWeights = [
@@ -117,23 +149,9 @@ export const rubricWeights = [
   { label: 'เวลาและการทำซ้ำ', v: 10 },
 ];
 
-export const users = [
-  { name: '[ชื่ออาจารย์]', email: '[อีเมลอาจารย์]', role: 'ผู้สอน', status: 'ใช้งาน' },
-  { name: '[ชื่อแอดมิน]', email: '[อีเมลแอดมิน]', role: 'แอดมิน', status: 'ใช้งาน' },
-  { name: 'ผู้เล่น A', email: '—', role: 'ผู้เล่น', status: 'ใช้งาน' },
-];
-
-// อันดับผู้เล่น — คะแนนดีที่สุดของแต่ละคน (เรียงคะแนนมากไปน้อย ถ้าเท่ากันใช้เวลาน้อยกว่า)
-// bestTime เป็นวินาที
-export const leaderboard = [
-  { player: 'ผู้เล่น B', best: 92, bestTime: 555, rounds: 3 },
-  { player: 'ผู้เล่น A', best: 85, bestTime: 603, rounds: 4 },
-  { player: 'ผู้เล่น F', best: 85, bestTime: 642, rounds: 2 },
-  { player: 'ผู้เล่น G', best: 81, bestTime: 700, rounds: 3 },
-  { player: 'ผู้เล่น H', best: 78, bestTime: 688, rounds: 1 },
-  { player: 'ผู้เล่น E', best: 71, bestTime: 831, rounds: 2 },
-  { player: 'ผู้เล่น I', best: 69, bestTime: 745, rounds: 2 },
-  { player: 'ผู้เล่น D', best: 64, bestTime: 688, rounds: 3 },
-  { player: 'ผู้เล่น J', best: 58, bestTime: 902, rounds: 1 },
-  { player: 'ผู้เล่น C', best: 41, bestTime: 902, rounds: 2 },
+// บัญชีผู้ดูแล (อาจารย์และแอดมินใช้สิทธิ์เดียวกัน) — ผู้เล่นไม่มีบัญชี
+export const staff = [
+  { name: 'อ.มาลัย ศรีสุข', email: 'malai@example.com', status: 'ใช้งาน', lastSeen: '2026-12-13T20:05' },
+  { name: 'อ.ปกรณ์ ทองดี', email: 'pakorn@example.com', status: 'ใช้งาน', lastSeen: '2026-12-14T09:12' },
+  { name: 'แอดมินห้องแล็บ', email: 'lab.admin@example.com', status: 'ใช้งาน', lastSeen: '2026-12-12T22:40' },
 ];
