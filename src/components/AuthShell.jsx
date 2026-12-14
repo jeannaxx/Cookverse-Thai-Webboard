@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import Logo from './Logo.jsx';
+import { Brand } from './Logo.jsx';
 import auntKitchen from '../assets/aunt-saeng-kitchen.jpg';
 import auntTable from '../assets/aunt-saeng-table.jpg';
 import thaiFeast from '../assets/thai-feast.jpg';
@@ -27,13 +27,10 @@ export default function AuthShell({ children }) {
     <div className="login">
       <section className="login-hero" style={{ '--scrim': scene.scrim, '--shift': `${scene.shift}px` }}>
         <img className="login-scene" src={scene.src} alt={scene.alt} style={{ objectPosition: scene.pos }} />
-        <Link to="/login" className="brand brand-link">
-          <div className="brand-tile"><Logo size={20} /></div>
-          <div className="brand-name">Cookverse Thai</div>
-        </Link>
+        <Link to="/" className="brand-link"><Brand /></Link>
         <div className="login-copy">
-          <h1>ติดตามการเรียนทำอาหารไทยในโลก VR</h1>
-          <p>ดูคะแนนตาม Rubric ขั้นตอนที่ผู้เล่นทำผิด Action Log และคำแนะนำจากป้าแสง ของทุกรอบที่เล่นบนแว่นและเว็บ</p>
+          <h1>ดูว่าผู้เล่นทำอาหารไทยในครัว VR ได้แค่ไหน</h1>
+          <p>คะแนน Rubric 6 หมวด ขั้นตอนที่ทำผิด Action Log และคำแนะนำจากป้าแสง ของทุกรอบที่เล่นบนแว่น Quest 3</p>
         </div>
       </section>
 
